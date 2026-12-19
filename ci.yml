@@ -1,0 +1,83 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: codeorbit
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: codeorbit_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U codeorbit" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # With this set, the database-backed API tests run instead of being skipped.
+      TEST_DATABASE_URL: postgresql+psycopg://codeorbit:ci-only-password@localhost:5432/codeorbit_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: pytest -q -rs
+      # Migrations. With no migration committed yet, this step writes the first one and uploads it
+      # (Actions run page > Artifacts > migration) so it can be committed to backend/alembic/versions/.
+      # Once one exists, it checks that the migrations build the database and still match the models.
+      - name: Migrations
+        env:
+          PGPASSWORD: ci-only-password
+          DATABASE_URL: postgresql+psycopg://codeorbit:ci-only-password@localhost:5432/codeorbit_migrate
+          SECRET_KEY: ci-only-secret-key-that-is-long-enough-1234
+        run: |
+          psql -h localhost -U codeorbit -d postgres -c "CREATE DATABASE codeorbit_migrate"
+          if ls alembic/versions/*.py >/dev/null 2>&1; then
+            alembic upgrade head
+            alembic check
+          else
+            alembic revision --autogenerate -m "initial schema"
+            alembic upgrade head
+            alembic check
+            echo "FIRST_MIGRATION=1" >> "$GITHUB_ENV"
+          fi
+      - name: Upload the generated first migration
+        if: env.FIRST_MIGRATION == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration
+          path: backend/alembic/versions/*.py
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run build
+      - run: npm test
+  runner:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: runner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: pytest -q
