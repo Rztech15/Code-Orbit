@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noImplicitAny": false, "noEmit": true, "jsx": "preserve", "skipLibCheck": true },
+  "include": ["src", "tests", "/tmp/claude-0/-home-claude/67048dee-6010-5396-8152-60dfc008ca2d/scratchpad/shim/shim.d.ts"]
+}

@@ -1,0 +1,56 @@
+/* Brand palette: Deep Space #071F1D, Dark Teal #0D3934, Emerald #0F766E, Neon Mint #20BFA5,
+   Soft Mint #D8F5ED, Off White #F5F7F6. No blue anywhere. Dark is the default theme. */
+:root {
+  color-scheme: dark;
+  --bg: #071f1d;
+  --bg-raised: #0a2a27;
+  --surface: #0d3934;
+  --surface-hover: #11443e;
+  --line: rgba(216, 245, 237, 0.16);
+  --line-strong: rgba(216, 245, 237, 0.32);
+  --text: #d8f5ed;
+  --text-strong: #f5f7f6;
+  --text-muted: #a9cfc5;
+  --accent: #20bfa5;           /* links and accents */
+  --primary: #20bfa5;          /* the one primary action on a screen */
+  --on-primary: #071f1d;
+  --primary-glow: rgba(32, 191, 165, 0.3);
+  --emerald: #0f766e;
+  --danger: #ff9b8a;
+  --danger-bg: rgba(255, 155, 138, 0.12);
+  --success: #7ce3c3;
+  --success-bg: rgba(124, 227, 195, 0.12);
+  --focus: #d8f5ed;
+
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --gutter: 16px;
+  --content: 1120px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7f6;
+  --bg-raised: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #eef5f2;
+  --line: rgba(7, 31, 29, 0.14);
+  --line-strong: rgba(7, 31, 29, 0.32);
+  --text: #1c3b37;
+  --text-strong: #071f1d;
+  --text-muted: #4d6b66;
+  --accent: #0f766e;
+  --primary: #0f766e;
+  --on-primary: #f5f7f6;
+  --primary-glow: rgba(15, 118, 110, 0.22);
+  --danger: #b42318;
+  --danger-bg: rgba(180, 35, 24, 0.08);
+  --success: #0f766e;
+  --success-bg: rgba(15, 118, 110, 0.1);
+  --focus: #071f1d;
+}
